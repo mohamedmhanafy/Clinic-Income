@@ -493,7 +493,7 @@ validation or to an export layout therefore applies to both stacks. A change to 
 npx wrangler login
 npx wrangler d1 create clinic-income        # copy the printed database_id into wrangler.toml
 npm run cf:db:migrate                      # create the schema in the remote D1
-npx wrangler pages project create clinic-income-portal --production-branch main
+npx wrangler pages project create yasmeenclinic --production-branch main
 npm run cf:deploy
 ```
 
