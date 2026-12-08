@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom';
 import { useAppState } from '../lib/app-state';
 import { useAnnual, useDailyEntry, useMonthly } from '../lib/queries';
 import {
+  addDaysIso,
   formatCount,
   formatDayLabel,
   formatFullDate,
@@ -15,15 +16,13 @@ import {
 import {
   Card,
   EmptyState,
-  Field,
   Money,
   SectionTitle,
-  Select,
   Spinner,
 } from '../components/ui';
-import { PeriodBar } from '../components/PeriodBar';
+import { PeriodBar, PillStepper } from '../components/PeriodBar';
 import { ExportBar } from '../components/ExportBar';
-import { ChevronIcon } from '../components/icons';
+import { CalendarIcon, ChevronIcon, DashboardIcon, ReportsIcon } from '../components/icons';
 import { DatePicker } from '../components/DatePicker';
 import { CompositionChart, DailyTrendChart, MonthlyTrendChart } from '../components/charts';
 
@@ -37,32 +36,46 @@ import { CompositionChart, DailyTrendChart, MonthlyTrendChart } from '../compone
 
 type Tab = 'daily' | 'monthly' | 'annual';
 
+const TAB_ICONS: Record<Tab, (props: { className?: string }) => ReactNode> = {
+  daily: CalendarIcon,
+  monthly: DashboardIcon,
+  annual: ReportsIcon,
+};
+
+/**
+ * Report type as a segmented control: one white track, the active segment a raised blue
+ * pill. All three always fit side by side on a phone, so nothing scrolls sideways.
+ */
 function Tabs({ value, onChange }: { value: Tab; onChange: (tab: Tab) => void }) {
   const { t } = useTranslation();
   // Period reports ascend by scope (day, month, year).
   const tabs: Tab[] = ['daily', 'monthly', 'annual'];
 
   return (
-    <div className="no-print -mx-4 overflow-x-auto px-4">
-      <div role="tablist" className="flex w-max min-w-full gap-2">
-        {tabs.map((tab) => (
+    <div
+      role="tablist"
+      className="no-print grid grid-cols-3 gap-1 rounded-full bg-surface p-1.5 shadow-[var(--shadow-card)]"
+    >
+      {tabs.map((tab) => {
+        const Icon = TAB_ICONS[tab];
+        const active = value === tab;
+        return (
           <button
             key={tab}
             role="tab"
             type="button"
-            aria-selected={value === tab}
+            aria-selected={active}
             onClick={() => onChange(tab)}
             className={[
-              'tap shrink-0 rounded-xl px-4 text-sm font-semibold transition-colors',
-              value === tab
-                ? 'bg-brand-600 text-white'
-                : 'border border-line bg-white text-muted',
+              'tap flex items-center justify-center gap-1.5 rounded-full px-2 text-sm font-semibold transition-all',
+              active ? 'hero-brand' : 'text-muted hover:bg-canvas hover:text-ink',
             ].join(' ')}
           >
-            {t(`reports.${tab}`)}
+            <Icon className="h-4 w-4 shrink-0" />
+            <span className="truncate">{t(`reports.${tab}`)}</span>
           </button>
-        ))}
-      </div>
+        );
+      })}
     </div>
   );
 }
@@ -97,14 +110,29 @@ function DailyReport() {
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex items-center justify-between gap-3">
-        <div className="no-print w-40 shrink-0">
-          <DatePicker
-            id="report-date"
-            value={date}
-            onChange={(value) => value && setDate(value)}
-          />
-        </div>
+      <div className="no-print flex items-center gap-2">
+        <PillStepper
+          label={formatDayLabel(date, language)}
+          onPrev={() => setDate((current) => addDaysIso(current, -1))}
+          onNext={() => setDate((current) => addDaysIso(current, 1))}
+          nextDisabled={date >= todayIso()}
+          labelNode={
+            <DatePicker
+              id="report-date"
+              value={date}
+              onChange={(value) => value && setDate(value)}
+              customInput={
+                <button
+                  type="button"
+                  className="tap w-full truncate rounded-full text-center text-base font-semibold text-ink"
+                >
+                  {formatDayLabel(date, language)}
+                  <span className="ms-1.5 text-xs text-muted" aria-hidden="true">▾</span>
+                </button>
+              }
+            />
+          }
+        />
         <ExportBar />
       </div>
 
@@ -239,10 +267,7 @@ function MonthlyReport() {
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex items-start justify-between gap-3">
-        <PeriodBar />
-        <ExportBar />
-      </div>
+      <PeriodBar trailing={<ExportBar />} />
 
       {report.isPending && <Spinner />}
 
@@ -464,23 +489,14 @@ function AnnualReport() {
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div className="no-print w-32">
-          <Field label={t('common.year')} htmlFor="annual-year">
-            <Select
-              id="annual-year"
-              value={year}
-              onChange={(event) => setPeriod(Number(event.target.value), month)}
-              className="h-11"
-            >
-              {years.map((value) => (
-                <option key={value} value={value}>
-                  {value}
-                </option>
-              ))}
-            </Select>
-          </Field>
-        </div>
+      <div className="no-print flex items-center gap-2">
+        <PillStepper
+          label={<span className="tabnum">{year}</span>}
+          onPrev={() => setPeriod(year - 1, month)}
+          onNext={() => setPeriod(year + 1, month)}
+          prevDisabled={year <= years[0]!}
+          nextDisabled={year >= years[years.length - 1]!}
+        />
         <ExportBar />
       </div>
 
@@ -627,8 +643,6 @@ export default function Reports() {
     <div className="flex flex-col gap-4">
       <h1 className="text-xl font-bold text-ink">{t('reports.title')}</h1>
       <Tabs value={tab} onChange={setTab} />
-
-      <SectionTitle>{t(`reports.${tab}`)}</SectionTitle>
 
       {tab === 'daily' && <DailyReport />}
       {tab === 'monthly' && <MonthlyReport />}

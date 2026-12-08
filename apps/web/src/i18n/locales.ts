@@ -141,7 +141,7 @@ export const en = {
     daily: 'Daily',
     monthly: 'Monthly',
     comparison: 'Comparison',
-    annual: 'Annual',
+    annual: 'Yearly',
     comparisonTitle: 'Clinic Comparison',
     annualTitle: 'Annual Income',
     grandTotal: 'Grand total',

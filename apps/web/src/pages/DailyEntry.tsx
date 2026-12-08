@@ -250,7 +250,7 @@ export default function DailyEntry() {
         </div>
 
         <div className="mt-4 flex items-center justify-between gap-2" dir={language === 'ar' ? 'rtl' : 'ltr'}>
-          <span className="truncate rounded-full bg-white/15 px-3 py-1 text-xs font-semibold">
+          <span className="min-w-0 truncate rounded-full bg-white/15 px-3 py-1.5 text-xs font-semibold">
             {exists && updatedAt
               ? t('daily.savedRecord', { when: formatRelative(updatedAt, language) })
               : t('daily.newRecord')}
@@ -273,10 +273,11 @@ export default function DailyEntry() {
                 customInput={
                   <button
                     type="button"
-                    className="flex cursor-pointer items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-xs font-semibold text-white"
+                    aria-label={t('daily.changeDate')}
+                    title={t('daily.changeDate')}
+                    className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full bg-white/15 text-white"
                   >
                     <CalendarIcon className="h-4 w-4" />
-                    {t('daily.changeDate')}
                   </button>
                 }
               />
