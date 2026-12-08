@@ -86,6 +86,11 @@ function weekdayIndex(iso: string): number {
   return new Date(Date.UTC(year, month - 1, day)).getUTCDay();
 }
 
+/** Short weekday name; index 0 is Sunday, matching Date#getUTCDay(). */
+export function weekdayShort(index: number, language: Language): string {
+  return pack(language).weekdaysShort[index] ?? '';
+}
+
 /** "Wed 03 Sep 2026" */
 export function formatFullDate(iso: string, language: Language): string {
   const { year, month, day } = parts(iso);

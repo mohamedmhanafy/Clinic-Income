@@ -30,7 +30,7 @@ const BUTTON_VARIANTS: Record<ButtonVariant, string> = {
   secondary:
     'bg-white text-ink border border-line hover:bg-canvas active:bg-canvas disabled:text-muted',
   ghost: 'bg-transparent text-brand-700 hover:bg-brand-50 active:bg-brand-100',
-  danger: 'bg-white text-[--color-danger] border border-[--color-danger]/30 hover:bg-[--color-danger-bg]',
+  danger: 'bg-white text-danger border border-danger/30 hover:bg-danger-bg',
 };
 
 export function Button({
@@ -125,7 +125,7 @@ export function Field({
       </label>
       {children}
       {hint && !error && <p className="text-xs text-muted">{hint}</p>}
-      {error && <p className="text-xs font-medium text-[--color-danger]">{error}</p>}
+      {error && <p className="text-xs font-medium text-danger">{error}</p>}
     </div>
   );
 }
@@ -233,8 +233,8 @@ export function Spinner({ label }: { label?: string }) {
 export function ErrorNotice({ message, onRetry }: { message: string; onRetry?: () => void }) {
   const { t } = useTranslation();
   return (
-    <div className="rounded-xl border border-[--color-danger]/25 bg-[--color-danger-bg] p-4">
-      <p className="text-sm font-medium text-[--color-danger]">{message}</p>
+    <div className="rounded-xl border border-danger/25 bg-danger-bg p-4">
+      <p className="text-sm font-medium text-danger">{message}</p>
       {onRetry && (
         <Button variant="secondary" className="mt-3" onClick={onRetry}>
           {t('common.retry')}
@@ -257,7 +257,7 @@ export function Notice({
 }) {
   const toneClass =
     tone === 'warn'
-      ? 'border-[--color-warn]/25 bg-[--color-warn-bg] text-[--color-warn]'
+      ? 'border-warn/25 bg-warn-bg text-warn'
       : 'border-brand-500/25 bg-brand-50 text-brand-700';
   return (
     <div className={`rounded-xl border p-4 ${toneClass}`}>

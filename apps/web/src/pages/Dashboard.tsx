@@ -135,6 +135,8 @@ export default function Dashboard() {
       <div className="min-w-0">
         <p className="text-2xl font-bold tracking-tight text-ink">
           {t(greetingKey(new Date().getHours()))}
+          {language === 'ar' ? '، ' : ', '}
+          <span className="text-brand-600">{t('dashboard.userName')}</span>
         </p>
         <ClinicPicker className="-ms-1 [&_select]:text-sm [&_select]:font-medium [&_select]:text-muted" />
       </div>
@@ -308,7 +310,7 @@ export default function Dashboard() {
                     {language === 'ar' ? row.serviceNameAr : row.serviceNameEn}
                   </p>
                   <p className="text-xs text-muted">
-                    {t('dashboard.cases', { count: row.quantity })}
+                    {row.quantity} {t(row.quantity === 1 ? 'dashboard.caseOne' : 'dashboard.caseMany')}
                   </p>
                 </div>
                 <p className="tabnum shrink-0 text-base font-bold text-brand-600">

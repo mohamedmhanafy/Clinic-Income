@@ -11,15 +11,17 @@ import { DownloadIcon } from './icons';
 export function ExportBar() {
   const { t } = useTranslation();
 
-  // h-11 matches PeriodBar's/DatePicker's fixed control height exactly, so this button lines
-  // up with whatever selector it sits beside instead of being taller from its own padding.
+  // Styled as the period selector it sits beside: a white pill on a soft shadow, with the
+  // icon in a round tinted well like the selector's arrows.
   const linkClass =
-    'tap inline-flex h-11 items-center gap-1.5 rounded-xl border border-line bg-white px-3 text-sm font-semibold text-ink';
+    'tap inline-flex h-[3.25rem] items-center gap-2 rounded-full bg-surface p-1.5 pe-4 text-sm font-semibold text-ink shadow-[var(--shadow-card)] transition-colors hover:bg-brand-50';
 
   return (
     <div className="no-print flex flex-wrap items-center gap-2">
       <button type="button" className={linkClass} onClick={() => window.print()}>
-        <DownloadIcon />
+        <span className="flex h-10 w-10 items-center justify-center rounded-full bg-canvas text-brand-600">
+          <DownloadIcon />
+        </span>
         {t('common.print')}
       </button>
     </div>

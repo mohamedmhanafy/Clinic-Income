@@ -5,6 +5,7 @@ import { useAppState } from '../lib/app-state';
 import { useClinics } from '../lib/queries';
 import { EmptyState, Sheet, Spinner } from './ui';
 import {
+  CalendarIcon,
   ClinicIcon,
   DashboardIcon,
   PlusIcon,
@@ -111,8 +112,7 @@ function BottomNav({ onMore }: { onMore: () => void }) {
   const location = useLocation();
   // The settings button opens a sheet rather than navigating, so it can't rely on NavLink's
   // own active detection - it has to check the route itself to highlight correctly.
-  const isSettingsActive =
-    location.pathname.startsWith('/settings') && location.pathname !== '/settings/pricing';
+  const isSettingsActive = location.pathname.startsWith('/settings');
 
   const linkClass = ({ isActive }: { isActive: boolean }) =>
     [NAV_LINK_BASE, isActive ? 'text-brand-600' : 'text-muted'].join(' ');
@@ -148,11 +148,12 @@ function BottomNav({ onMore }: { onMore: () => void }) {
             </NavLink>
           </div>
 
-          <NavLink to="/settings/pricing" className={linkClass}>
-            <PriceIcon className="h-6 w-6" />
-            <span>{t('nav.pricing')}</span>
+          <NavLink to="/calendar" className={linkClass}>
+            <CalendarIcon className="h-6 w-6" />
+            <span>{t('nav.calendar')}</span>
           </NavLink>
 
+          {/* Pricing, services and clinics all live in the settings sheet. */}
           <button
             type="button"
             onClick={onMore}
@@ -180,6 +181,7 @@ const RAIL_LINKS: RailLink[] = [
   { to: '/', end: true, labelKey: 'nav.dashboard', Icon: DashboardIcon },
   { to: '/daily', labelKey: 'nav.dailyIncome', Icon: PlusIcon },
   { to: '/reports', labelKey: 'nav.reports', Icon: ReportsIcon },
+  { to: '/calendar', labelKey: 'nav.calendar', Icon: CalendarIcon },
 ];
 
 const SETTINGS_LINKS: RailLink[] = [
