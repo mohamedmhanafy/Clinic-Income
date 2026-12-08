@@ -25,7 +25,8 @@ import { Money } from './ui';
  * grow.
  */
 
-const BRAND = '#0f8177';
+const BRAND = '#1f5bc6';
+const BRAND_SOFT = '#c9daf8';
 const GRID = '#e3e7ec';
 const MUTED = '#5b6675';
 const INK = '#0f172a';
@@ -95,7 +96,7 @@ export function DailyTrendChart({
       <BarChart data={points} margin={{ top: 18, right: 8, bottom: 0, left: 8 }}>
         <XAxis dataKey="day" {...axisProps} interval="preserveStartEnd" minTickGap={12} />
         <YAxis hide />
-        <Bar dataKey="income" fill={BRAND} radius={[3, 3, 0, 0]}>
+        <Bar dataKey="income" fill={BRAND} radius={[6, 6, 0, 0]}>
           <LabelList
             dataKey="income"
             position="top"
@@ -120,7 +121,7 @@ export function MonthlyTrendChart({
       <BarChart data={points} margin={{ top: 18, right: 8, bottom: 0, left: 8 }}>
         <XAxis dataKey="label" {...axisProps} interval="preserveStartEnd" minTickGap={16} />
         <YAxis hide />
-        <Bar dataKey="income" fill={BRAND} radius={[3, 3, 0, 0]}>
+        <Bar dataKey="income" fill={BRAND} radius={[6, 6, 0, 0]}>
           <LabelList
             dataKey="income"
             position="top"
@@ -140,8 +141,8 @@ export function MonthlyTrendChart({
  * hashed by name) so a given service keeps the same color across renders.
  */
 const SLICE_COLORS = [
-  '#0f8177',
-  '#c2762a',
+  '#1f5bc6',
+  '#12a5a5',
   '#3b82f6',
   '#a855f7',
   '#e0475f',
@@ -215,5 +216,57 @@ export function CompositionChart({
         ))}
       </ul>
     </div>
+  );
+}
+
+/**
+ * Twelve monthly columns for the dashboard. The selected month is drawn in the solid brand
+ * colour and the rest in a soft tint, so the eye lands on "this month" first and reads the
+ * other bars as context. Tapping a column selects that month.
+ */
+export function YearBarsChart({
+  data,
+  selectedMonth,
+  onSelect,
+  rtl = false,
+}: {
+  data: Array<{ month: number; label: string; income: string }>;
+  selectedMonth: number;
+  onSelect?: (month: number) => void;
+  /** Right-to-left: January sits at the right edge, as an Arabic reader expects. */
+  rtl?: boolean;
+}) {
+  const points = data.map((row) => ({ ...row, value: money(row.income) }));
+
+  return (
+    <ResponsiveContainer width="100%" height={180}>
+      <BarChart data={points} margin={{ top: 8, right: 0, bottom: 0, left: 0 }} barCategoryGap="22%">
+        <XAxis
+          dataKey="label"
+          stroke={MUTED}
+          fontSize={11}
+          tickLine={false}
+          axisLine={false}
+          interval={0}
+          reversed={rtl}
+        />
+        <YAxis hide />
+        <Tooltip cursor={{ fill: 'rgba(31, 91, 198, 0.06)', radius: 8 }} content={<ChartTooltip />} />
+        <Bar
+          dataKey="value"
+          radius={[8, 8, 8, 8]}
+          minPointSize={4}
+          onClick={(entry: { month?: number }) => entry.month && onSelect?.(entry.month)}
+          className={onSelect ? 'cursor-pointer' : undefined}
+        >
+          {points.map((point) => (
+            <Cell
+              key={point.month}
+              fill={point.month === selectedMonth ? BRAND : BRAND_SOFT}
+            />
+          ))}
+        </Bar>
+      </BarChart>
+    </ResponsiveContainer>
   );
 }

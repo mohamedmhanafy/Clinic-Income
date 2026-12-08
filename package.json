@@ -27,7 +27,8 @@
     "cf:db:migrate:local": "wrangler d1 migrations apply clinic-income --local",
     "cf:db:seed:local": "wrangler d1 execute clinic-income --local --file apps/worker/seed.sql",
     "cf:db:migrate": "wrangler d1 migrations apply clinic-income --remote",
-    "cf:deploy": "npm run cf:build && wrangler pages deploy --branch main"
+    "cf:deploy": "npm run cf:build && wrangler pages deploy --branch main",
+    "cf:deploy:preview": "node scripts/deploy-preview.mjs"
   },
   "devDependencies": {
     "@vercel/node": "^5.1.13",
