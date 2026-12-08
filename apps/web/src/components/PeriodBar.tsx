@@ -20,11 +20,11 @@ export function PeriodBar({ showJump = true }: { showJump?: boolean }) {
   const years = Array.from({ length: 14 }, (_, index) => currentYear - 3 + index);
 
   const arrow =
-    'tap flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-canvas text-xl font-semibold text-brand-600 transition-colors hover:bg-brand-50';
+    'tap flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-line bg-white text-xl font-semibold text-ink';
 
   return (
     <div className="no-print flex flex-col gap-2">
-      <div className="flex items-center gap-2 rounded-full bg-surface p-1.5 shadow-[var(--shadow-card)]">
+      <div className="flex items-center gap-2">
         <button
           type="button"
           onClick={() => stepMonth(-1)}
@@ -46,7 +46,7 @@ export function PeriodBar({ showJump = true }: { showJump?: boolean }) {
           type="button"
           onClick={() => showJump && setJumpOpen((open) => !open)}
           aria-expanded={showJump ? jumpOpen : undefined}
-          className="tap flex-1 rounded-full text-center text-base font-semibold text-ink"
+          className="tap flex-1 rounded-xl text-center text-base font-semibold text-ink"
         >
           {formatMonthYear(year, month, language)}
           {showJump && (
@@ -74,7 +74,7 @@ export function PeriodBar({ showJump = true }: { showJump?: boolean }) {
             aria-label={t('common.month')}
             value={month}
             onChange={(event) => setPeriod(year, Number(event.target.value))}
-            className="tap flex-1 rounded-2xl border-0 bg-surface px-3 py-2 text-sm text-ink shadow-[var(--shadow-card)] focus:outline-none"
+            className="tap flex-1 rounded-xl border border-line bg-white px-3 py-2 text-sm text-ink focus:outline-none"
           >
             {Array.from({ length: 12 }, (_, index) => index + 1).map((value) => (
               <option key={value} value={value}>
@@ -87,7 +87,7 @@ export function PeriodBar({ showJump = true }: { showJump?: boolean }) {
             aria-label={t('common.year')}
             value={year}
             onChange={(event) => setPeriod(Number(event.target.value), month)}
-            className="tap flex-1 rounded-2xl border-0 bg-surface px-3 py-2 text-sm text-ink shadow-[var(--shadow-card)] focus:outline-none"
+            className="tap flex-1 rounded-xl border border-line bg-white px-3 py-2 text-sm text-ink focus:outline-none"
           >
             {years.map((value) => (
               <option key={value} value={value}>

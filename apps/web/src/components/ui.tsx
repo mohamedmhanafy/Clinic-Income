@@ -25,8 +25,7 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 }
 
 const BUTTON_VARIANTS: Record<ButtonVariant, string> = {
-  primary:
-    'bg-brand-600 text-white shadow-[var(--shadow-float)] hover:bg-brand-700 active:bg-brand-700 disabled:bg-brand-600/40 disabled:shadow-none',
+  primary: 'bg-brand-600 text-white hover:bg-brand-700 active:bg-brand-700 disabled:bg-brand-600/40',
   secondary:
     'bg-white text-ink border border-line hover:bg-canvas active:bg-canvas disabled:text-muted',
   ghost: 'bg-transparent text-brand-700 hover:bg-brand-50 active:bg-brand-100',
@@ -44,7 +43,7 @@ export function Button({
     <button
       {...props}
       className={[
-        'tap inline-flex items-center justify-center gap-2 rounded-2xl font-semibold',
+        'tap inline-flex items-center justify-center gap-2 rounded-xl font-semibold',
         'transition-colors disabled:cursor-not-allowed',
         size === 'lg' ? 'min-h-[52px] px-5 text-base' : 'px-4 text-sm',
         block ? 'w-full' : '',
@@ -95,7 +94,7 @@ export function Card({
 export function SectionTitle({ children, action }: { children: ReactNode; action?: ReactNode }) {
   return (
     <div className="mb-2 flex items-center justify-between gap-3">
-      <h2 className="text-base font-bold text-ink">{children}</h2>
+      <h2 className="text-sm font-semibold tracking-wide text-muted uppercase">{children}</h2>
       {action}
     </div>
   );
@@ -131,7 +130,7 @@ export function Field({
 }
 
 const CONTROL_CLASS =
-  'tap w-full rounded-2xl border border-line bg-white px-4 py-3 text-ink placeholder:text-muted/70 focus:border-brand-500 focus:ring-4 focus:ring-brand-100 focus:outline-none';
+  'tap w-full rounded-xl border border-line bg-white px-3.5 py-3 text-ink placeholder:text-muted/70 focus:border-brand-500 focus:outline-none';
 
 export function Input({ className = '', ...props }: InputHTMLAttributes<HTMLInputElement>) {
   return <input {...props} className={`${CONTROL_CLASS} ${className}`} />;
@@ -183,7 +182,7 @@ export function Stepper({
         aria-label="decrease"
         disabled={disabled || value <= 0}
         onClick={() => onChange(clamp(value - 1))}
-        className="tap flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-brand-50 text-2xl font-semibold text-brand-600 transition-transform active:scale-95 disabled:bg-canvas disabled:text-muted/40"
+        className="tap flex h-14 w-14 shrink-0 items-center justify-center rounded-xl border border-line bg-white text-2xl font-semibold text-ink disabled:text-muted/40"
       >
         &minus;
       </button>
@@ -201,14 +200,14 @@ export function Stepper({
           const digits = event.target.value.replace(/[^\d]/g, '');
           onChange(digits === '' ? 0 : clamp(Number(digits)));
         }}
-        className="tabnum h-14 min-w-0 flex-1 rounded-2xl border border-line bg-white text-center text-2xl font-bold text-ink focus:border-brand-500 focus:ring-4 focus:ring-brand-100 focus:outline-none disabled:text-muted"
+        className="tabnum h-14 min-w-0 flex-1 rounded-xl border border-line bg-white text-center text-2xl font-semibold text-ink focus:border-brand-500 focus:outline-none disabled:text-muted"
       />
       <button
         type="button"
         aria-label="increase"
         disabled={disabled || value >= max}
         onClick={() => onChange(clamp(value + 1))}
-        className="tap flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-brand-50 text-2xl font-semibold text-brand-600 transition-transform active:scale-95 disabled:bg-canvas disabled:text-muted/40"
+        className="tap flex h-14 w-14 shrink-0 items-center justify-center rounded-xl border border-line bg-white text-2xl font-semibold text-ink disabled:text-muted/40"
       >
         +
       </button>
@@ -270,7 +269,7 @@ export function Notice({
 
 export function EmptyState({ title, hint, action }: { title: string; hint?: string; action?: ReactNode }) {
   return (
-    <div className="flex flex-col items-center gap-3 rounded-[var(--radius-card)] border border-dashed border-brand-200 bg-surface/70 px-6 py-10 text-center">
+    <div className="flex flex-col items-center gap-3 rounded-xl border border-dashed border-line bg-white/60 px-6 py-10 text-center">
       <p className="font-medium text-ink">{title}</p>
       {hint && <p className="max-w-xs text-sm text-muted">{hint}</p>}
       {action}
@@ -332,7 +331,7 @@ export function Sheet({
   return (
     /* eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions */
     <div
-      className="fixed inset-0 z-50 flex items-end justify-center bg-ink/40 backdrop-blur-[2px] sm:items-center"
+      className="fixed inset-0 z-50 flex items-end justify-center bg-ink/40 sm:items-center"
       onClick={(event) => {
         // Close only when the backdrop itself is tapped, not when a click bubbles up from
         // inside the dialog (e.g. dismissing a native <select> picker on mobile).
@@ -343,10 +342,9 @@ export function Sheet({
         role="dialog"
         aria-modal="true"
         aria-label={title}
-        className="relative flex max-h-[85dvh] w-full flex-col rounded-t-3xl bg-white shadow-xl sm:max-w-lg sm:rounded-3xl"
+        className="relative flex max-h-[85dvh] w-full flex-col rounded-t-2xl bg-white shadow-xl sm:max-w-lg sm:rounded-2xl"
       >
-        <div className="mx-auto mt-2 h-1.5 w-10 rounded-full bg-line sm:hidden" aria-hidden="true" />
-        <div className="flex items-center justify-between gap-3 px-5 pt-3 pb-2">
+        <div className="flex items-center justify-between gap-3 border-b border-line px-4 py-3">
           <h2 className="text-base font-semibold text-ink">{title}</h2>
           <button
             type="button"
@@ -357,7 +355,7 @@ export function Sheet({
             &#10005;
           </button>
         </div>
-        <div className="overflow-y-auto px-5 py-4 pb-safe">{children}</div>
+        <div className="overflow-y-auto px-4 py-4 pb-safe">{children}</div>
       </div>
     </div>
   );
