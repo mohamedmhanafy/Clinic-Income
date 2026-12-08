@@ -13,6 +13,7 @@ import { useClinics } from './lib/queries';
 const Dashboard = lazy(() => import('./pages/Dashboard'));
 const DailyEntry = lazy(() => import('./pages/DailyEntry'));
 const Reports = lazy(() => import('./pages/Reports'));
+const Calendar = lazy(() => import('./pages/Calendar'));
 const SettingsClinics = lazy(() => import('./pages/SettingsClinics'));
 const SettingsServices = lazy(() => import('./pages/SettingsServices'));
 const SettingsPricing = lazy(() => import('./pages/SettingsPricing'));
@@ -44,6 +45,7 @@ export default function App() {
           <Route path="/" element={<Dashboard />} />
           <Route path="/daily" element={<DailyEntry />} />
           <Route path="/reports" element={<Reports />} />
+          <Route path="/calendar" element={<Calendar />} />
           <Route path="/settings/clinics" element={<SettingsClinics />} />
           <Route path="/settings/services" element={<SettingsServices />} />
           <Route path="/settings/pricing" element={<SettingsPricing />} />

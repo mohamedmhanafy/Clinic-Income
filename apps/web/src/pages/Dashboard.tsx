@@ -1,4 +1,4 @@
-import type { ComponentType, ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { lazy, Suspense } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
@@ -11,15 +11,9 @@ import { PeriodBar } from '../components/PeriodBar';
 import { ClinicPicker, LanguageToggle } from '../components/AppShell';
 import {
   ArrowEndIcon,
-  ClinicIcon,
-  PlusIcon,
-  PriceIcon,
-  ReportsIcon,
-  ServiceIcon,
   StethoscopeIcon,
   TrendDownIcon,
   TrendUpIcon,
-  WalletIcon,
 } from '../components/icons';
 
 // Recharts is large; the chart arrives after the figures rather than holding them up.
@@ -98,20 +92,6 @@ function HeroCard({
   );
 }
 
-interface QuickLink {
-  to: string;
-  labelKey: string;
-  Icon: ComponentType<{ className?: string }>;
-}
-
-const QUICK_LINKS: QuickLink[] = [
-  { to: '/daily', labelKey: 'dashboard.recordDay', Icon: PlusIcon },
-  { to: '/reports', labelKey: 'nav.reports', Icon: ReportsIcon },
-  { to: '/settings/pricing', labelKey: 'nav.pricing', Icon: PriceIcon },
-  { to: '/settings/services', labelKey: 'nav.services', Icon: ServiceIcon },
-  { to: '/settings/clinics', labelKey: 'nav.clinics', Icon: ClinicIcon },
-];
-
 function SectionHeader({ title, action }: { title: string; action?: ReactNode }) {
   return (
     <div className="mb-3 flex items-center justify-between gap-3">
@@ -133,10 +113,12 @@ export default function Dashboard() {
   const header = (
     <header className="no-print flex items-start justify-between gap-3 pt-2">
       <div className="min-w-0">
-        <p className="text-2xl font-bold tracking-tight text-ink">
+        <p className="text-xl font-bold tracking-tight text-ink">
           {t(greetingKey(new Date().getHours()))}
+          {language === 'ar' ? '، ' : ', '}
+          <span className="text-brand-600">{t('dashboard.userName')}</span>
         </p>
-        <ClinicPicker className="-ms-1 [&_select]:text-sm [&_select]:font-medium [&_select]:text-muted" />
+        <ClinicPicker className="-ms-1 [&_select]:text-lg [&_select]:font-semibold [&_select]:text-ink" />
       </div>
       <LanguageToggle />
     </header>
@@ -204,44 +186,6 @@ export default function Dashboard() {
         />
       </div>
 
-      {/* Year to date, with the way into the full reports. */}
-      <Card className="flex items-center gap-3 p-4">
-        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-brand-50 text-brand-600">
-          <WalletIcon />
-        </span>
-        <div className="min-w-0 flex-1">
-          <p className="text-xs font-medium text-muted">
-            {t('dashboard.thisYear')} · {year}
-          </p>
-          <p className="tabnum truncate text-xl font-bold text-ink">
-            {annual.data ? <Money value={annual.data.totals.total} /> : '…'}
-          </p>
-        </div>
-        <Link
-          to="/reports"
-          className="tap inline-flex shrink-0 items-center justify-center rounded-xl bg-brand-600 px-4 text-sm font-semibold text-white"
-        >
-          {t('dashboard.seeDetails')}
-        </Link>
-      </Card>
-
-      {/* Shortcuts. */}
-      <section className="no-print">
-        <SectionHeader title={t('dashboard.quickAccess')} />
-        <div className="grid grid-cols-5 gap-2">
-          {QUICK_LINKS.map(({ to, labelKey, Icon }) => (
-            <Link key={to} to={to} className="flex flex-col items-center gap-2 text-center">
-              <span className="flex h-14 w-14 items-center justify-center rounded-full bg-surface text-brand-600 shadow-[var(--shadow-card)] transition-transform active:scale-95">
-                <Icon className="h-6 w-6" />
-              </span>
-              <span className="line-clamp-2 text-[11px] leading-tight font-medium text-ink">
-                {t(labelKey)}
-              </span>
-            </Link>
-          ))}
-        </div>
-      </section>
-
       {/* The year at a glance; tapping a column moves the whole dashboard to that month. */}
       <section>
         <SectionHeader
@@ -308,7 +252,7 @@ export default function Dashboard() {
                     {language === 'ar' ? row.serviceNameAr : row.serviceNameEn}
                   </p>
                   <p className="text-xs text-muted">
-                    {t('dashboard.cases', { count: row.quantity })}
+                    {row.quantity} {t(row.quantity === 1 ? 'dashboard.caseOne' : 'dashboard.caseMany')}
                   </p>
                 </div>
                 <p className="tabnum shrink-0 text-base font-bold text-brand-600">

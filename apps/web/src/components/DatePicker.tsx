@@ -213,7 +213,9 @@ export const DatePicker = forwardRef<any, DatePickerProps>(
             />
           )}
           dateFormat="d MMM yyyy"
-          className={`${CONTROL_CLASS} ${className}`}
+          // A caller's own trigger brings its own look; the boxed field style is only for
+          // the default trigger, or it would draw a bordered box inside the caller's design.
+          className={customInput ? className : `${CONTROL_CLASS} ${className}`}
           locale={locale}
           minDate={toDate(minDate) || undefined}
           maxDate={toDate(maxDate) || undefined}
