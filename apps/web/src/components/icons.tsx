@@ -122,3 +122,50 @@ export function DownloadIcon({ className = 'h-4 w-4' }: IconProps) {
     </svg>
   );
 }
+
+export function TrendUpIcon({ className = 'h-4 w-4' }: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} {...base} aria-hidden="true">
+      <path d="M3 17l6-6 4 4 8-8" />
+      <path d="M15 7h6v6" />
+    </svg>
+  );
+}
+
+export function TrendDownIcon({ className = 'h-4 w-4' }: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} {...base} aria-hidden="true">
+      <path d="M3 7l6 6 4-4 8 8" />
+      <path d="M15 17h6v-6" />
+    </svg>
+  );
+}
+
+export function WalletIcon({ className = 'h-5 w-5' }: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} {...base} aria-hidden="true">
+      <path d="M4 7a2 2 0 0 1 2-2h11a1 1 0 0 1 1 1v2" />
+      <path d="M4 7v11a2 2 0 0 0 2 2h13a1 1 0 0 0 1-1v-3" />
+      <path d="M20 10h-4a2 2 0 0 0 0 4h4z" />
+    </svg>
+  );
+}
+
+export function StethoscopeIcon({ className = 'h-5 w-5' }: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} {...base} aria-hidden="true">
+      <path d="M6 3v5a4 4 0 0 0 8 0V3" />
+      <path d="M10 12v2a5 5 0 0 0 10 0v-1" />
+      <circle cx="20" cy="11" r="2" />
+    </svg>
+  );
+}
+
+export function ArrowEndIcon({ className = 'h-4 w-4' }: IconProps) {
+  // Points toward the reading direction's end; flipped in RTL by the caller's rtl: class.
+  return (
+    <svg viewBox="0 0 24 24" className={className} {...base} aria-hidden="true">
+      <path d="M5 12h14M13 6l6 6-6 6" />
+    </svg>
+  );
+}
