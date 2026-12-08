@@ -1,0 +1,24 @@
+{
+  "name": "@clinic/worker",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Cloudflare Pages Functions backend (Hono + Drizzle + D1)",
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@clinic/shared": "*",
+    "drizzle-orm": "^0.44.0",
+    "hono": "^4.7.0",
+    "zod": "^3.24.1"
+  },
+  "devDependencies": {
+    "@cloudflare/vitest-pool-workers": "^0.8.0",
+    "@cloudflare/workers-types": "^4.20250101.0",
+    "typescript": "^5.7.3",
+    "vitest": "^3.0.2",
+    "wrangler": "^4.0.0"
+  }
+}

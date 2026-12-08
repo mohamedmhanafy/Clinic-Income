@@ -7,6 +7,7 @@
   "workspaces": [
     "packages/shared",
     "apps/api",
+    "apps/worker",
     "apps/web"
   ],
   "scripts": {
@@ -19,7 +20,14 @@
     "db:seed": "npm run db:seed -w @clinic/api",
     "db:reset": "npm run db:reset -w @clinic/api",
     "db:studio": "npm run db:studio -w @clinic/api",
-    "setup": "npm install && npm run build -w @clinic/shared && npm run db:migrate && npm run db:seed"
+    "setup": "npm install && npm run build -w @clinic/shared && npm run db:migrate && npm run db:seed",
+    "test:worker": "npm run test -w @clinic/worker",
+    "cf:build": "npm run build -w @clinic/shared && npm run build -w @clinic/web",
+    "cf:dev": "npm run cf:build && wrangler pages dev --port 8788",
+    "cf:db:migrate:local": "wrangler d1 migrations apply clinic-income --local",
+    "cf:db:seed:local": "wrangler d1 execute clinic-income --local --file apps/worker/seed.sql",
+    "cf:db:migrate": "wrangler d1 migrations apply clinic-income --remote",
+    "cf:deploy": "npm run cf:build && wrangler pages deploy"
   },
   "devDependencies": {
     "@vercel/node": "^5.1.13",
@@ -34,6 +42,10 @@
     "@prisma/client@6.19.3": true,
     "@prisma/engines@6.19.3": true,
     "esbuild@0.28.2": true,
-    "esbuild@0.25.12": true
+    "esbuild@0.25.12": true,
+    "esbuild@0.27.0": true,
+    "esbuild@0.25.4": true,
+    "workerd@1.20250906.0": true,
+    "workerd@1.20261203.1": true
   }
 }

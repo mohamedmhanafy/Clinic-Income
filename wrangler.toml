@@ -1,0 +1,23 @@
+# Cloudflare Pages project for the Clinic Income Portal.
+#
+#   Static assets : apps/web/dist     (built by `npm run build:cf`)
+#   API           : functions/api/[[path]].ts  -> Hono app in apps/worker
+#   Database      : D1, bound as DB; schema in apps/worker/migrations
+#
+# The Vercel + Supabase deployment (vercel.json, api/index.ts, apps/api) is unaffected.
+
+name = "clinic-income-portal"
+pages_build_output_dir = "apps/web/dist"
+compatibility_date = "2026-11-01"
+# Needed by exceljs for XLSX export (Buffer, stream).
+compatibility_flags = ["nodejs_compat"]
+
+[vars]
+CURRENCY_CODE = "EGP"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "clinic-income"
+# Replace with the id printed by `npx wrangler d1 create clinic-income`.
+database_id = "00000000-0000-0000-0000-000000000000"
+migrations_dir = "apps/worker/migrations"

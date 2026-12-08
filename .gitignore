@@ -16,3 +16,7 @@ coverage/
 
 .vercel
 .env*
+
+# Cloudflare local state and generated D1 imports (may contain production data)
+.wrangler/
+d1-import*.sql

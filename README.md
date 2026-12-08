@@ -28,6 +28,7 @@ other way round.
 11. [Sample data](#sample-data)
 12. [Scripts](#scripts)
 13. [Extending it](#extending-it)
+14. [Deploying to Cloudflare Pages + D1](#deploying-to-cloudflare-pages--d1)
 
 ---
 
@@ -429,6 +430,12 @@ Pricing**; the seed is idempotent and never touches recorded income.
 | `npm run db:seed` | Load sample data |
 | `npm run db:reset` | **Drop and rebuild** the development database, then re-seed |
 | `npm run db:studio` | Prisma Studio, a database browser |
+| `npm run test:worker` | Cloudflare/D1 test suite (runs in workerd) |
+| `npm run cf:build` | Build the web app for Pages |
+| `npm run cf:dev` | Build, then serve web + API locally on :8788 with local D1 |
+| `npm run cf:db:migrate:local` / `cf:db:seed:local` | Migrate / seed the local D1 |
+| `npm run cf:db:migrate` | Apply D1 migrations to the **remote** database |
+| `npm run cf:deploy` | Build and deploy to Cloudflare Pages |
 
 ---
 
@@ -448,3 +455,67 @@ The schema and layering were chosen so the following need extension, not redesig
 The reason these stay cheap is that a clinic-day is modelled as a header plus service lines rather
 than as a fixed set of columns, and that money and dates have exactly one representation throughout
 the stack.
+
+---
+
+## Deploying to Cloudflare Pages + D1
+
+The app can run on two stacks side by side. They serve the same API from the same web app:
+
+| | Vercel | Cloudflare |
+|---|---|---|
+| Web app | `apps/web` | `apps/web` (unchanged) |
+| API | Express, `apps/api` via `api/index.ts` | Hono, `apps/worker` via `functions/api/[[path]].ts` |
+| Database | Postgres (Supabase), Prisma | D1 (SQLite), Drizzle |
+| Schema | `apps/api/prisma/migrations` | `apps/worker/migrations` |
+| Tests | `npm test` | `npm run test:worker` |
+
+Pure modules are shared, not copied: zod schemas and DTOs (`packages/shared`), date handling,
+error types, and the CSV/XLSX export layouts (`apps/api/src/lib`). A change to request
+validation or to an export layout therefore applies to both stacks. A change to a service's
+**data access** has to be made in both `apps/api/src/services` and `apps/worker/src/services`.
+
+### How D1 differs from Postgres
+
+- **Money is stored as integer piastres** (`30000` = 300.00). SQLite has no exact decimal
+  type, and integer sums are exact. The API still sends and receives `"300.00"` strings.
+- **Dates are `'YYYY-MM-DD'` text.** They compare correctly as strings.
+- **The same integrity rules hold, with the same constraint names.** The overlap exclusion
+  constraint and the plpgsql total trigger become SQLite triggers. Violations map to the
+  same error codes and messages.
+- **There are no interactive transactions.** Multi-step writes (saving a day, scheduling a
+  price change, deleting a clinic or service) read first, then send every write as one
+  atomic `batch()`.
+
+### First deployment
+
+```bash
+npx wrangler login
+npx wrangler d1 create clinic-income        # copy the printed database_id into wrangler.toml
+npm run cf:db:migrate                      # create the schema in the remote D1
+npx wrangler pages project create clinic-income-portal --production-branch main
+npm run cf:deploy
+```
+
+Then, either load sample data or migrate the existing data (not both):
+
+```bash
+# Sample data
+npx wrangler d1 execute clinic-income --remote --file apps/worker/seed.sql
+
+# Or copy everything from Supabase (read-only on the Postgres side)
+npx tsx apps/worker/scripts/export-postgres.ts --database-url "<supabase non-pooling url>" --out d1-import.sql
+npx wrangler d1 execute clinic-income --remote --file d1-import.sql
+# The script prints a verification command and the counts/totals it should return.
+```
+
+`d1-import*.sql` and `.wrangler/` are git-ignored because they contain real data.
+
+### Local development
+
+```bash
+npm run cf:db:migrate:local && npm run cf:db:seed:local
+npm run cf:dev                              # http://localhost:8788
+```
+
+The page and `/api` share one origin, so no CORS or `VITE_API_BASE_URL` is needed.
