@@ -8,22 +8,35 @@ import { DownloadIcon } from './icons';
  * Arabic text shaping correctly and avoids shipping a headless browser or embedded fonts on
  * the server.
  */
-export function ExportBar() {
+const pad = (n: number) => String(n).padStart(2, '0');
+
+/** "Daily - 09-12-2026" from an ISO date (YYYY-MM-DD). */
+export const dailyPdfName = (isoDate: string) => {
+  const [y, m, d] = isoDate.split('-');
+  return `Daily - ${d}-${m}-${y}`;
+};
+/** "Monthly - 11-2026". */
+export const monthlyPdfName = (year: number, month: number) => `Monthly - ${pad(month)}-${year}`;
+/** "Annual - 2026". */
+export const annualPdfName = (year: number) => `Annual - ${year}`;
+
+/**
+ * @param pdfName The report part of the saved PDF's name, e.g. "Monthly - 11-2026"; the file
+ *   becomes "Yasmeen Clinics Income - Monthly - 11-2026.pdf".
+ */
+export function ExportBar({ pdfName }: { pdfName: string }) {
   const { t } = useTranslation();
 
   // The browser names the saved PDF after document.title, so swap it in for the print and
   // put the original back afterwards. Slashes are not allowed in file names, hence dashes.
   const printReport = () => {
-    const now = new Date();
-    const pad = (n: number) => String(n).padStart(2, '0');
-    const stamp = `${pad(now.getDate())}-${pad(now.getMonth() + 1)}-${now.getFullYear()}`;
     const original = document.title;
     const restore = () => {
       document.title = original;
       window.removeEventListener('afterprint', restore);
     };
     window.addEventListener('afterprint', restore);
-    document.title = `Yasmeen Clinics Income - ${stamp}`;
+    document.title = `Yasmeen Clinics Income - ${pdfName}`;
     window.print();
   };
 

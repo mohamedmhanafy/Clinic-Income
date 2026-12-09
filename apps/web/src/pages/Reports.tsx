@@ -21,7 +21,7 @@ import {
   Spinner,
 } from '../components/ui';
 import { PeriodBar, PillStepper } from '../components/PeriodBar';
-import { ExportBar } from '../components/ExportBar';
+import { ExportBar, annualPdfName, dailyPdfName, monthlyPdfName } from '../components/ExportBar';
 import { CalendarIcon, ChevronIcon, DashboardIcon, ReportsIcon } from '../components/icons';
 import { DatePicker } from '../components/DatePicker';
 import { CompositionChart, DailyTrendChart, MonthlyTrendChart } from '../components/charts';
@@ -133,7 +133,7 @@ function DailyReport() {
             />
           }
         />
-        <ExportBar />
+        <ExportBar pdfName={dailyPdfName(date)} />
       </div>
 
       {entry.isPending && <Spinner />}
@@ -267,7 +267,7 @@ function MonthlyReport() {
 
   return (
     <div className="flex flex-col gap-4">
-      <PeriodBar trailing={<ExportBar />} />
+      <PeriodBar trailing={<ExportBar pdfName={monthlyPdfName(year, month)} />} />
 
       {report.isPending && <Spinner />}
 
@@ -497,7 +497,7 @@ function AnnualReport() {
           prevDisabled={year <= years[0]!}
           nextDisabled={year >= years[years.length - 1]!}
         />
-        <ExportBar />
+        <ExportBar pdfName={annualPdfName(year)} />
       </div>
 
       {report.isPending && <Spinner />}
