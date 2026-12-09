@@ -7,7 +7,7 @@
  */
 
 export const en = {
-  appName: 'Clinic Income',
+  appName: 'Yasmeen Clinics Income',
   nav: {
     dashboard: 'Dashboard',
     add: 'Add',
