@@ -1,11 +1,12 @@
-# Clinic Income Portal
+# Yasmeen Clinics Income
 
 A mobile-first web portal for recording and analysing the monthly income of multiple medical
 clinics.
 
 Pick a clinic and a date, enter the number of examinations (كشف) and consultations (استشارة), and
 the system computes, stores and reports the income — by day, by month, across clinics and across a
-year. Everything is kept in PostgreSQL.
+year. The live site runs on Cloudflare Pages with a D1 database; a PostgreSQL stack (Express +
+Prisma) is kept alongside it for local development and the Vercel deployment.
 
 The application is bilingual (English / العربية) with full right-to-left support, and is designed
 for a phone first: tablet and desktop are progressive enhancements of the phone layout, not the
@@ -13,8 +14,50 @@ other way round.
 
 ---
 
+## Live sites and releasing
+
+| Site | URL | Database | Deployed from |
+|---|---|---|---|
+| **Production** | <https://yasmeenclinic.pages.dev> | `clinic-income` (live data) | `main` branch |
+| **Test** | <https://yasmeenclinic-preview.pages.dev> | `clinic-income-preview` (test data only) | `test-version` branch |
+
+Deployment is automatic. A push to either branch runs
+[`.github/workflows/deploy.yml`](.github/workflows/deploy.yml), which builds the site and publishes
+it to the matching Cloudflare Pages project in about 2–3 minutes. Pushes to any other branch
+deploy nothing.
+
+**Release routine**
+
+1. Work on `test-version`; commit and push. The test site updates.
+2. Check the change on the test site.
+3. Merge `test-version` into `main` and push. Production updates.
+
+**Checking a deploy**
+
+- GitHub → **Actions**: ✅ deployed, ❌ failed (click it for the error). A failed run leaves the
+  site on its previous version.
+- Cloudflare dashboard → **Workers & Pages** → project → **Deployments**. Any older deployment can
+  be put back live with **⋯ → Rollback**.
+- Terminal: `npx wrangler pages deployment list --project-name yasmeenclinic` (or
+  `yasmeenclinic-preview`).
+
+**Not automated:** D1 schema migrations. When a change adds a file under
+`apps/worker/migrations`, apply it by hand with `npm run cf:db:migrate` (production) before or
+together with the release.
+
+**Manual deploy** (bypasses GitHub, deploys your working copy): `npm run cf:deploy:preview` for
+the test site, `npm run cf:deploy` for production.
+
+**Credentials:** the workflow authenticates with the repository secret `CLOUDFLARE_API_TOKEN`
+(Cloudflare token *GitHub deploy - Yasmeen Clinic*, permission *Cloudflare Pages: Edit* on this
+account only). If deploys start failing with an authentication error, create a new token with the
+same permission and replace the secret under GitHub → Settings → Secrets and variables → Actions.
+
+---
+
 ## Contents
 
+0. [Live sites and releasing](#live-sites-and-releasing)
 1. [Quick start](#quick-start)
 2. [Creating the database](#creating-the-database)
 3. [Running it](#running-it)
@@ -141,7 +184,10 @@ d:\Dev\Clinic
 │  └─ shared/        @clinic/shared — zod schemas + TypeScript types
 └─ apps/
    ├─ api/           Express 5 + Prisma 6 + PostgreSQL   (port 4000)
+   ├─ worker/        Hono + Drizzle + Cloudflare D1      (the live API)
    └─ web/           React 19 + Vite + Tailwind 4        (port 5173)
+functions/           Cloudflare Pages Functions entry -> apps/worker
+.github/workflows/   deploy.yml: auto-deploy to Cloudflare on push
 ```
 
 ### `packages/shared` — one definition of valid input
@@ -300,7 +346,6 @@ shown to a user.
 | `GET` | `/api/dashboard/summary?clinicId&year&month` | The six KPI figures |
 | `GET` | `/api/reports/daily?clinicId&date` | Daily report |
 | `GET` | `/api/reports/monthly?clinicId&year&month` | Day-by-day table with totals |
-
 | `GET` | `/api/reports/annual?year` | Months × clinics |
 
 Every `/api/reports/*` endpoint accepts `?format=csv` or `?format=xlsx` and streams a file instead
@@ -379,6 +424,15 @@ financial readability.
 PDF export is the browser's own **Print to PDF**, driven by a print stylesheet. The browser handles
 Arabic text shaping properly, which a bundled server-side PDF font typically does not.
 
+The suggested file name follows the report's own period (set via `document.title` for the duration
+of the print, in `components/ExportBar.tsx`):
+
+| Report | Saved as |
+|---|---|
+| Daily | `Yasmeen Clinics Income - Daily - DD-MM-YYYY.pdf` |
+| Monthly | `Yasmeen Clinics Income - Monthly - MM-YYYY.pdf` |
+| Annual | `Yasmeen Clinics Income - Annual - YYYY.pdf` |
+
 ---
 
 ## Testing
@@ -435,7 +489,8 @@ Pricing**; the seed is idempotent and never touches recorded income.
 | `npm run cf:dev` | Build, then serve web + API locally on :8788 with local D1 |
 | `npm run cf:db:migrate:local` / `cf:db:seed:local` | Migrate / seed the local D1 |
 | `npm run cf:db:migrate` | Apply D1 migrations to the **remote** database |
-| `npm run cf:deploy` | Build and deploy to Cloudflare Pages |
+| `npm run cf:deploy` | Build and deploy to **production** by hand (normally done by GitHub Actions) |
+| `npm run cf:deploy:preview` | Build and deploy to the **test site** by hand, against the test database |
 
 ---
 
@@ -510,6 +565,21 @@ npx wrangler d1 execute clinic-income --remote --file d1-import.sql
 ```
 
 `d1-import*.sql` and `.wrangler/` are git-ignored because they contain real data.
+
+### The test site
+
+`yasmeenclinic-preview` is a second Pages project with its own D1 database,
+`clinic-income-preview`, configured in `wrangler.preview.toml`. Nothing saved or deleted there
+touches live data. Because `wrangler pages deploy` always reads `./wrangler.toml` (the live
+database), `scripts/deploy-preview.mjs` stages the build in `.wrangler/preview-deploy` with the
+preview config and the API pre-compiled into `_worker.js`. Always deploy it with
+`npm run cf:deploy:preview` (or by pushing `test-version`), never with a bare `wrangler pages deploy`.
+
+### Continuous deployment
+
+Day-to-day releases go through GitHub Actions; see [Live sites and releasing](#live-sites-and-releasing).
+Neither Pages project uses Cloudflare's own Git integration ("Git Provider: No"); GitHub builds the
+site and uploads it, so Cloudflare lists these deployments as direct uploads.
 
 ### Local development
 
